@@ -54,8 +54,8 @@ class MyStreamAudioHandler extends BaseAudioHandler {
       BehaviorSubject<Duration?>.seeded(null);
   final BehaviorSubject<PlayerState> _playerStateController =
       BehaviorSubject<PlayerState>.seeded(
-    const PlayerState(false, ProcessingState.idle),
-  );
+        const PlayerState(false, ProcessingState.idle),
+      );
   final BehaviorSubject<double> _speedController =
       BehaviorSubject<double>.seeded(1.0);
 
@@ -195,15 +195,9 @@ class MyStreamAudioHandler extends BaseAudioHandler {
         );
       } else {
         if (kIsWeb) {
-          source = await _soloud.loadAsset(
-            urlOrPath,
-            mode: LoadMode.memory,
-          );
+          source = await _soloud.loadAsset(urlOrPath, mode: LoadMode.memory);
         } else {
-          source = await _soloud.loadFile(
-            urlOrPath,
-            mode: LoadMode.disk,
-          );
+          source = await _soloud.loadFile(urlOrPath, mode: LoadMode.disk);
         }
       }
 
@@ -431,13 +425,14 @@ class MyStreamAudioHandler extends BaseAudioHandler {
           MediaAction.seekBackward,
         },
         androidCompactActionIndices: const [0, 1, 3],
-        processingState: const {
-          ProcessingState.idle: AudioProcessingState.idle,
-          ProcessingState.loading: AudioProcessingState.loading,
-          ProcessingState.buffering: AudioProcessingState.buffering,
-          ProcessingState.ready: AudioProcessingState.ready,
-          ProcessingState.completed: AudioProcessingState.completed,
-        }[_processingState] ??
+        processingState:
+            const {
+              ProcessingState.idle: AudioProcessingState.idle,
+              ProcessingState.loading: AudioProcessingState.loading,
+              ProcessingState.buffering: AudioProcessingState.buffering,
+              ProcessingState.ready: AudioProcessingState.ready,
+              ProcessingState.completed: AudioProcessingState.completed,
+            }[_processingState] ??
             AudioProcessingState.idle,
         playing: _isPlaying,
         updatePosition: _position,

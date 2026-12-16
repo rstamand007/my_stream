@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/episode.dart';
 import '../providers/player_provider.dart';
@@ -40,163 +40,161 @@ class EpisodeTile extends StatelessWidget {
         final isDownloading = downloadProvider.isDownloading(episode.id);
         final downloadProgress = downloadProvider.getProgress(episode.id);
 
-        return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          decoration: BoxDecoration(
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Material(
             color: isCurrentEpisode
                 ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
                 : Theme.of(context).cardColor,
+            elevation: 2,
+            shadowColor: Colors.black.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 4,
-                offset: const Offset(2, 2),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
               ),
-            ],
-          ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
-//            leading: _buildPlayButton(context, playerProvider, isPlaying),
-//            leading: dragHandle,
-            title: Text(
-              episode.title,
-              style: TextStyle(
-                color: isCurrentEpisode
-                    ? Theme.of(context).colorScheme.primary
-                    : (episode.isPlayed
-                        ? Theme.of(context).textTheme.bodyMedium?.color
-                        : Theme.of(context).textTheme.bodyLarge?.color),
-                fontWeight: isCurrentEpisode
-                    ? FontWeight.bold
-                    : (episode.isPlayed ? FontWeight.normal : FontWeight.w500),
+              //            leading: _buildPlayButton(context, playerProvider, isPlaying),
+              //            leading: dragHandle,
+              title: Text(
+                episode.title,
+                style: TextStyle(
+                  color: isCurrentEpisode
+                      ? Theme.of(context).colorScheme.primary
+                      : (episode.isPlayed
+                            ? Theme.of(context).textTheme.bodyMedium?.color
+                            : Theme.of(context).textTheme.bodyLarge?.color),
+                  fontWeight: isCurrentEpisode
+                      ? FontWeight.bold
+                      : (episode.isPlayed
+                            ? FontWeight.normal
+                            : FontWeight.w500),
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    if (episode.isPlayed) ...[
-                      Icon(
-                        Icons.check_circle_rounded,
-                        size: 14,
-                        color: Theme.of(context)
-                                .extension<AppThemeExtension>()
-                                ?.success ??
-                            Colors.green,
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      if (episode.isPlayed) ...[
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 14,
+                          color:
+                              Theme.of(
+                                context,
+                              ).extension<AppThemeExtension>()?.success ??
+                              Colors.green,
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      Expanded(
+                        child: Text(
+                          episode.isPlayed
+                              ? '${l10n.played} • ${episode.podcastId == 'local' ? l10n.localFile : Formatters.formatDate(episode.publishDate)} • ${Formatters.formatDuration(episode.duration)}'
+                              : (episode.podcastId == 'local'
+                                    ? '${l10n.localFile} • ${Formatters.formatDuration(episode.duration)}'
+                                    : '${Formatters.formatDate(episode.publishDate)} • ${Formatters.formatDuration(episode.duration)}'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const SizedBox(width: 4),
                     ],
-                    Expanded(
-                      child: Text(
-                        episode.isPlayed
-                            ? '${l10n.played} • ${episode.podcastId == 'local' ? l10n.localFile : Formatters.formatDate(episode.publishDate)} • ${Formatters.formatDuration(episode.duration)}'
-                            : (episode.podcastId == 'local'
-                                ? '${l10n.localFile} • ${Formatters.formatDuration(episode.duration)}'
-                                : '${Formatters.formatDate(episode.publishDate)} • ${Formatters.formatDuration(episode.duration)}'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  ),
+                  if (isDownloading) ...[
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: downloadProgress,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
-                ),
-                if (isDownloading) ...[
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: downloadProgress,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
                 ],
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-//                ?dragHandle,
-                _buildPlayButton(context, playerProvider, isPlaying),
-                if (playbackPosition != null && playbackPosition! > 0) ...[
-                  Icon(
-                    Icons.history_rounded,
-                    size: 14,
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    Formatters.formatDuration(playbackPosition!),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                _buildDownloadButton(
-                  context,
-                  downloadProvider,
-                  isDownloaded,
-                  isDownloading,
-                ),
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded),
-                  tooltip: episode.isPlayed
-                      ? l10n.markAsUnplayed
-                      : l10n.markAsPlayed,
-                  itemBuilder: (context) => [
-                    PopupMenuItem<String>(
-                      value: 'toggle_played',
-                      child: Row(
-                        children: [
-                          Icon(
-                            episode.isPlayed
-                                ? Icons.mark_email_unread_outlined
-                                : Icons.check_circle_outline_rounded,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            episode.isPlayed
-                                ? l10n.markAsUnplayed
-                                : l10n.markAsPlayed,
-                          ),
-                        ],
-                      ),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  //                ?dragHandle,
+                  _buildPlayButton(context, playerProvider, isPlaying),
+                  if (playbackPosition != null && playbackPosition! > 0) ...[
+                    Icon(
+                      Icons.history_rounded,
+                      size: 14,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
+                    const SizedBox(width: 4),
+                    Text(
+                      Formatters.formatDuration(playbackPosition!),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(width: 4),
                   ],
-                  onSelected: (value) {
-                    if (value == 'toggle_played') {
-                      final newStatus = !episode.isPlayed;
-                      if (onTogglePlayed != null) {
-                        onTogglePlayed!(newStatus);
-                      } else {
-                        context
-                            .read<PodcastProvider>()
-                            .setEpisodePlayedStatus(episode.id, newStatus);
+                  _buildDownloadButton(
+                    context,
+                    downloadProvider,
+                    isDownloaded,
+                    isDownloading,
+                  ),
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert_rounded),
+                    tooltip: episode.isPlayed
+                        ? l10n.markAsUnplayed
+                        : l10n.markAsPlayed,
+                    itemBuilder: (context) => [
+                      PopupMenuItem<String>(
+                        value: 'toggle_played',
+                        child: Row(
+                          children: [
+                            Icon(
+                              episode.isPlayed
+                                  ? Icons.mark_email_unread_outlined
+                                  : Icons.check_circle_outline_rounded,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              episode.isPlayed
+                                  ? l10n.markAsUnplayed
+                                  : l10n.markAsPlayed,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    onSelected: (value) {
+                      if (value == 'toggle_played') {
+                        final newStatus = !episode.isPlayed;
+                        if (onTogglePlayed != null) {
+                          onTogglePlayed!(newStatus);
+                        } else {
+                          context
+                              .read<PodcastProvider>()
+                              .setEpisodePlayedStatus(episode.id, newStatus);
+                        }
                       }
-                    }
-                  },
-                ),
-              ],
-            ),
-            onTap: () {
-              if (isCurrentEpisode) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const NowPlayingScreen(),
+                    },
                   ),
-                );
-              }
-            },
+                ],
+              ),
+              onTap: () {
+                if (isCurrentEpisode) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NowPlayingScreen(),
+                    ),
+                  );
+                }
+              },
+            ),
           ),
         );
       },

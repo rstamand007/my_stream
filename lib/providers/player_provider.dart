@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/player_state.dart';
 import '../models/episode.dart';
 import '../services/audio_player_service.dart';
@@ -198,8 +198,7 @@ class PlayerProvider with ChangeNotifier {
   // Save playback position to database
   Future<void> _savePlaybackPosition() async {
     if (_currentEpisode != null) {
-      final bool isEnded =
-          _duration > Duration.zero && _position >= _duration;
+      final bool isEnded = _duration > Duration.zero && _position >= _duration;
       try {
         await _db.savePlaybackPosition(
           _currentEpisode!.id,

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:my_stream/l10n/app_localizations.dart';
 import 'providers/podcast_provider.dart';
 import 'providers/player_provider.dart';
@@ -101,15 +103,23 @@ class MyStreamApp extends StatelessWidget {
           playerProvider.onPlaybackPositionChanged =
               playlistProvider.updatePlaybackPosition;
 
-          playerProvider.onEpisodePlayedStatusChanged = (episodeId, isPlayed) async {
+          playerProvider
+              .onEpisodePlayedStatusChanged = (episodeId, isPlayed) async {
             podcastProvider.updateInMemoryPlayedStatus(episodeId, isPlayed);
             downloadProvider.updateInMemoryPlayedStatus(episodeId, isPlayed);
-            await playlistProvider.updateEpisodePlayedStatus(episodeId, isPlayed);
+            await playlistProvider.updateEpisodePlayedStatus(
+              episodeId,
+              isPlayed,
+            );
           };
 
-          podcastProvider.onEpisodePlayedStatusChanged = (episodeId, isPlayed) async {
+          podcastProvider
+              .onEpisodePlayedStatusChanged = (episodeId, isPlayed) async {
             downloadProvider.updateInMemoryPlayedStatus(episodeId, isPlayed);
-            await playlistProvider.updateEpisodePlayedStatus(episodeId, isPlayed);
+            await playlistProvider.updateEpisodePlayedStatus(
+              episodeId,
+              isPlayed,
+            );
           };
 
           podcastProvider.onPodcastsChanged = () async {

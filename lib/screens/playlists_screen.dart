@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/playlist.dart';
 import '../providers/playlist_provider.dart';
@@ -104,8 +104,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   buildDefaultDragHandles: true,
                   itemCount: episodes.length,
-                  onReorder: (oldIndex, newIndex) {
-                    if (oldIndex < newIndex) newIndex -= 1;
+                  onReorderItem: (oldIndex, newIndex) {
                     final reorderedEpisodes = List.of(episodes);
                     final episode = reorderedEpisodes.removeAt(oldIndex);
                     reorderedEpisodes.insert(newIndex, episode);
@@ -126,7 +125,7 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                       playbackPosition: provider.playbackPositionFor(
                         playlist,
                         episode,
-                      ),                      
+                      ),
                       dragHandle: kIsWeb
                           ? ReorderableDragStartListener(
                               index: index,
@@ -188,9 +187,8 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
                           physics: const NeverScrollableScrollPhysics(),
                           buildDefaultDragHandles: false,
                           itemCount: selectedIds.length,
-                          onReorder: (oldIndex, newIndex) {
+                          onReorderItem: (oldIndex, newIndex) {
                             setDialogState(() {
-                              if (oldIndex < newIndex) newIndex -= 1;
                               final episodeId = selectedIds.removeAt(oldIndex);
                               selectedIds.insert(newIndex, episodeId);
                             });

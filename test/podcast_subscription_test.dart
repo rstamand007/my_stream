@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:my_stream/screens/podcast_detail_screen.dart';
@@ -6,7 +7,8 @@ import 'package:my_stream/providers/podcast_provider.dart';
 import 'package:my_stream/models/podcast.dart';
 import 'package:my_stream/models/episode.dart';
 import 'package:my_stream/l10n/app_localizations.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 
 class MockPodcastProvider extends ChangeNotifier implements PodcastProvider {
   bool _isSubscribed = false;

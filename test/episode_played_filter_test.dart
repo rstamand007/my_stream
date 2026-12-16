@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:my_stream/models/podcast.dart';
 import 'package:my_stream/models/episode.dart';
 import 'package:my_stream/providers/podcast_provider.dart';
@@ -58,7 +60,10 @@ class MockPodcastProvider extends ChangeNotifier implements PodcastProvider {
   }
 
   @override
-  Future<void> setAllEpisodesPlayedStatus(String podcastId, bool isPlayed) async {
+  Future<void> setAllEpisodesPlayedStatus(
+    String podcastId,
+    bool isPlayed,
+  ) async {
     for (int i = 0; i < _episodes.length; i++) {
       _episodes[i] = _episodes[i].copyWith(isPlayed: isPlayed);
     }
@@ -139,9 +144,13 @@ void main() {
   Widget createWidgetUnderTest({Locale locale = const Locale('en')}) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<PodcastProvider>.value(value: mockPodcastProvider),
+        ChangeNotifierProvider<PodcastProvider>.value(
+          value: mockPodcastProvider,
+        ),
         ChangeNotifierProvider<PlayerProvider>.value(value: mockPlayerProvider),
-        ChangeNotifierProvider<DownloadProvider>.value(value: mockDownloadProvider),
+        ChangeNotifierProvider<DownloadProvider>.value(
+          value: mockDownloadProvider,
+        ),
       ],
       child: MaterialApp(
         locale: locale,
@@ -157,58 +166,65 @@ void main() {
     );
   }
 
-  testWidgets('EpisodeTile displays played badge and menu to toggle played status', (
-    WidgetTester tester,
-  ) async {
-    bool toggledStatus = false;
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider<PlayerProvider>.value(value: mockPlayerProvider),
-          ChangeNotifierProvider<DownloadProvider>.value(value: mockDownloadProvider),
-          ChangeNotifierProvider<PodcastProvider>.value(value: mockPodcastProvider),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+  testWidgets(
+    'EpisodeTile displays played badge and menu to toggle played status',
+    (WidgetTester tester) async {
+      bool toggledStatus = false;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<PlayerProvider>.value(
+              value: mockPlayerProvider,
+            ),
+            ChangeNotifierProvider<DownloadProvider>.value(
+              value: mockDownloadProvider,
+            ),
+            ChangeNotifierProvider<PodcastProvider>.value(
+              value: mockPodcastProvider,
+            ),
           ],
-          supportedLocales: const [Locale('en'), Locale('fr')],
-          home: Scaffold(
-            body: EpisodeTile(
-              episode: episode2,
-              onTogglePlayed: (val) {
-                toggledStatus = val;
-              },
+          child: MaterialApp(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en'), Locale('fr')],
+            home: Scaffold(
+              body: EpisodeTile(
+                episode: episode2,
+                onTogglePlayed: (val) {
+                  toggledStatus = val;
+                },
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
+      );
+      await tester.pump(const Duration(milliseconds: 300));
 
-    // Played text and check icon should be shown for played episode
-    expect(find.textContaining('Played'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      // Played text and check icon should be shown for played episode
+      expect(find.textContaining('Played'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
 
-    // More options menu
-    final moreButton = find.byIcon(Icons.more_vert_rounded);
-    expect(moreButton, findsOneWidget);
+      // More options menu
+      final moreButton = find.byIcon(Icons.more_vert_rounded);
+      expect(moreButton, findsOneWidget);
 
-    await tester.tap(moreButton);
-    await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(moreButton);
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Menu item to mark as unplayed
-    final markUnplayedItem = find.text('Mark as unplayed');
-    expect(markUnplayedItem, findsOneWidget);
+      // Menu item to mark as unplayed
+      final markUnplayedItem = find.text('Mark as unplayed');
+      expect(markUnplayedItem, findsOneWidget);
 
-    await tester.tap(markUnplayedItem, warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(markUnplayedItem, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(toggledStatus, isFalse);
-  });
+      expect(toggledStatus, isFalse);
+    },
+  );
 
   testWidgets('PodcastDetailScreen filters by unread episodes', (
     WidgetTester tester,
@@ -246,35 +262,36 @@ void main() {
     expect(find.text('Episode Two'), findsOneWidget);
   });
 
-  testWidgets('PodcastDetailScreen shows empty state when all episodes are played and unread filter is active', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
+  testWidgets(
+    'PodcastDetailScreen shows empty state when all episodes are played and unread filter is active',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
 
-    mockPodcastProvider.setEpisodes([episode2]); // Only 1 played episode
+      mockPodcastProvider.setEpisodes([episode2]); // Only 1 played episode
 
-    await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pump(const Duration(milliseconds: 500));
 
-    final unreadChip = find.byKey(const ValueKey('filter_unread_chip'));
-    await tester.tap(unreadChip);
-    await tester.pump(const Duration(milliseconds: 500));
+      final unreadChip = find.byKey(const ValueKey('filter_unread_chip'));
+      await tester.tap(unreadChip);
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Should display empty state
-    expect(find.text('All episodes played'), findsOneWidget);
+      // Should display empty state
+      expect(find.text('All episodes played'), findsOneWidget);
 
-    // Button to show all episodes
-    final showAllBtn = find.text('Show all episodes');
-    expect(showAllBtn, findsOneWidget);
+      // Button to show all episodes
+      final showAllBtn = find.text('Show all episodes');
+      expect(showAllBtn, findsOneWidget);
 
-    await tester.tap(showAllBtn);
-    await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(showAllBtn);
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Switched back to all episodes
-    expect(find.text('Episode Two'), findsOneWidget);
-  });
+      // Switched back to all episodes
+      expect(find.text('Episode Two'), findsOneWidget);
+    },
+  );
 
   testWidgets('French localization works for unread filter and played status', (
     WidgetTester tester,

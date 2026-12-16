@@ -22,10 +22,11 @@ class MockMyStreamAudioHandler implements MyStreamAudioHandler {
       BehaviorSubject<Duration?>.seeded(null);
   final BehaviorSubject<PlayerState> _playerStateSubject =
       BehaviorSubject<PlayerState>.seeded(
-    const PlayerState(false, ProcessingState.idle),
+        const PlayerState(false, ProcessingState.idle),
+      );
+  final BehaviorSubject<double> _speedSubject = BehaviorSubject<double>.seeded(
+    1.0,
   );
-  final BehaviorSubject<double> _speedSubject =
-      BehaviorSubject<double>.seeded(1.0);
 
   @override
   Stream<Duration> get positionStream => _positionSubject.stream;
@@ -173,7 +174,10 @@ void main() {
     });
 
     test('playEpisode configures mediaItem, loads source and plays', () async {
-      await service.playEpisode(testEpisode, startPosition: const Duration(seconds: 15));
+      await service.playEpisode(
+        testEpisode,
+        startPosition: const Duration(seconds: 15),
+      );
 
       expect(service.currentEpisode, equals(testEpisode));
       expect(mockHandler.loadSourceCalled, isTrue);
@@ -207,7 +211,10 @@ void main() {
       mockHandler.simulateDuration(const Duration(seconds: 60));
 
       await service.skipForward();
-      expect(mockHandler.lastSeekPosition, const Duration(seconds: 10) + AppDurations.skipForward);
+      expect(
+        mockHandler.lastSeekPosition,
+        const Duration(seconds: 10) + AppDurations.skipForward,
+      );
 
       // Near the end: clamp to duration
       mockHandler.simulatePosition(const Duration(seconds: 55));
@@ -218,7 +225,10 @@ void main() {
     test('skipBackward rewinds position bounded by zero', () async {
       mockHandler.simulatePosition(const Duration(seconds: 40));
       await service.skipBackward();
-      expect(mockHandler.lastSeekPosition, const Duration(seconds: 40) - AppDurations.skipBackward);
+      expect(
+        mockHandler.lastSeekPosition,
+        const Duration(seconds: 40) - AppDurations.skipBackward,
+      );
 
       // Near zero: clamp to Duration.zero
       mockHandler.simulatePosition(const Duration(seconds: 5));

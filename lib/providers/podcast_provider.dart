@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:podcast_search/podcast_search.dart' as ps;
 import '../models/podcast.dart';
 import '../models/episode.dart';

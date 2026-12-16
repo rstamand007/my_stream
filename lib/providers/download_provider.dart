@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,7 +55,9 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
     if (index != -1) {
       _downloadedEpisodes[index] = _downloadedEpisodes[index].copyWith(
         isPlayed: isPlayed,
-        playbackPosition: isPlayed ? 0 : _downloadedEpisodes[index].playbackPosition,
+        playbackPosition: isPlayed
+            ? 0
+            : _downloadedEpisodes[index].playbackPosition,
       );
       notifyListeners();
     }
@@ -93,14 +95,14 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
   Future<void> loadDownloadedEpisodes() async {
     try {
       final episodes = await _db.getDownloadedEpisodes();
-      
+
       final prefs = await SharedPreferences.getInstance();
       final savedOrder = prefs.getStringList('download_playlist_order') ?? [];
-      
+
       episodes.sort((a, b) {
         final indexA = savedOrder.indexOf(a.id);
         final indexB = savedOrder.indexOf(b.id);
-        
+
         if (indexA != -1 && indexB != -1) {
           return indexA.compareTo(indexB);
         } else if (indexA != -1) {
@@ -111,15 +113,15 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
           return b.publishDate.compareTo(a.publishDate); // both new
         }
       });
-      
+
       _downloadedEpisodes = episodes;
-      
+
       // Clean up saved order to only include currently downloaded episodes
       final currentOrder = _downloadedEpisodes.map((e) => e.id).toList();
       if (!_areListsEqual(savedOrder, currentOrder)) {
         await prefs.setStringList('download_playlist_order', currentOrder);
       }
-      
+
       notifyListeners();
     } catch (e) {
       logger.e('Error loading downloaded episodes', error: e);

@@ -18,7 +18,8 @@ class FakeDatabaseService implements DatabaseService {
   @override
   Future<List<Episode>> getEpisodesByPodcast(String podcastId) async {
     final list = episodesByPodcast[podcastId] ?? [];
-    return List.of(list)..sort((a, b) => b.publishDate.compareTo(a.publishDate));
+    return List.of(list)
+      ..sort((a, b) => b.publishDate.compareTo(a.publishDate));
   }
 
   @override
@@ -157,66 +158,75 @@ void main() {
     provider = PlaylistProvider(databaseService: fakeDb);
   });
 
-  test('Newest subscribed episodes playlist only includes unplayed episodes', () async {
-    await provider.load();
+  test(
+    'Newest subscribed episodes playlist only includes unplayed episodes',
+    () async {
+      await provider.load();
 
-    final generatedPlaylist = provider.playlists.firstWhere(
-      (p) => p.id == PlaylistProvider.generatedPlaylistId,
-    );
+      final generatedPlaylist = provider.playlists.firstWhere(
+        (p) => p.id == PlaylistProvider.generatedPlaylistId,
+      );
 
-    // Podcast 1: ep-1 is played, so newest unplayed should be ep-2
-    // Podcast 2: ep-3 is unplayed, so newest unplayed should be ep-3
-    // Podcast 3: ep-5 is played, so no unplayed episode should be included
-    expect(generatedPlaylist.episodeIds, contains('ep-2'));
-    expect(generatedPlaylist.episodeIds, contains('ep-3'));
-    expect(generatedPlaylist.episodeIds, isNot(contains('ep-1')));
-    expect(generatedPlaylist.episodeIds, isNot(contains('ep-5')));
-    expect(generatedPlaylist.episodeIds.length, 2);
+      // Podcast 1: ep-1 is played, so newest unplayed should be ep-2
+      // Podcast 2: ep-3 is unplayed, so newest unplayed should be ep-3
+      // Podcast 3: ep-5 is played, so no unplayed episode should be included
+      expect(generatedPlaylist.episodeIds, contains('ep-2'));
+      expect(generatedPlaylist.episodeIds, contains('ep-3'));
+      expect(generatedPlaylist.episodeIds, isNot(contains('ep-1')));
+      expect(generatedPlaylist.episodeIds, isNot(contains('ep-5')));
+      expect(generatedPlaylist.episodeIds.length, 2);
 
-    final episodes = provider.episodesFor(generatedPlaylist);
-    expect(episodes.map((e) => e.id), containsAll(['ep-2', 'ep-3']));
-    expect(episodes.every((e) => !e.isPlayed), isTrue);
-  });
+      final episodes = provider.episodesFor(generatedPlaylist);
+      expect(episodes.map((e) => e.id), containsAll(['ep-2', 'ep-3']));
+      expect(episodes.every((e) => !e.isPlayed), isTrue);
+    },
+  );
 
-  test('Updating episode to played removes it and selects next unplayed episode', () async {
-    await provider.load();
+  test(
+    'Updating episode to played removes it and selects next unplayed episode',
+    () async {
+      await provider.load();
 
-    // Mark ep-3 as played in DB
-    final updatedEp3 = ep3.copyWith(isPlayed: true);
-    fakeDb.episodesByPodcast['pod-2'] = [updatedEp3, ep4];
+      // Mark ep-3 as played in DB
+      final updatedEp3 = ep3.copyWith(isPlayed: true);
+      fakeDb.episodesByPodcast['pod-2'] = [updatedEp3, ep4];
 
-    await provider.updateEpisodePlayedStatus('ep-3', true);
+      await provider.updateEpisodePlayedStatus('ep-3', true);
 
-    final generatedPlaylist = provider.playlists.firstWhere(
-      (p) => p.id == PlaylistProvider.generatedPlaylistId,
-    );
+      final generatedPlaylist = provider.playlists.firstWhere(
+        (p) => p.id == PlaylistProvider.generatedPlaylistId,
+      );
 
-    // ep-3 should be replaced by ep-4 (now the newest unplayed episode for pod-2)
-    expect(generatedPlaylist.episodeIds, isNot(contains('ep-3')));
-    expect(generatedPlaylist.episodeIds, contains('ep-4'));
-    expect(generatedPlaylist.episodeIds, contains('ep-2'));
-    expect(generatedPlaylist.episodeIds.length, 2);
-  });
+      // ep-3 should be replaced by ep-4 (now the newest unplayed episode for pod-2)
+      expect(generatedPlaylist.episodeIds, isNot(contains('ep-3')));
+      expect(generatedPlaylist.episodeIds, contains('ep-4'));
+      expect(generatedPlaylist.episodeIds, contains('ep-2'));
+      expect(generatedPlaylist.episodeIds.length, 2);
+    },
+  );
 
-  test('When all episodes of a podcast become played, it is removed from the playlist', () async {
-    await provider.load();
+  test(
+    'When all episodes of a podcast become played, it is removed from the playlist',
+    () async {
+      await provider.load();
 
-    // Mark ep-2 as played in DB
-    final updatedEp2 = ep2.copyWith(isPlayed: true);
-    fakeDb.episodesByPodcast['pod-1'] = [ep1, updatedEp2];
+      // Mark ep-2 as played in DB
+      final updatedEp2 = ep2.copyWith(isPlayed: true);
+      fakeDb.episodesByPodcast['pod-1'] = [ep1, updatedEp2];
 
-    await provider.updateEpisodePlayedStatus('ep-2', true);
+      await provider.updateEpisodePlayedStatus('ep-2', true);
 
-    final generatedPlaylist = provider.playlists.firstWhere(
-      (p) => p.id == PlaylistProvider.generatedPlaylistId,
-    );
+      final generatedPlaylist = provider.playlists.firstWhere(
+        (p) => p.id == PlaylistProvider.generatedPlaylistId,
+      );
 
-    // Podcast 1 has no more unplayed episodes
-    expect(generatedPlaylist.episodeIds, isNot(contains('ep-2')));
-    expect(generatedPlaylist.episodeIds, isNot(contains('ep-1')));
-    expect(generatedPlaylist.episodeIds, contains('ep-3'));
-    expect(generatedPlaylist.episodeIds.length, 1);
-  });
+      // Podcast 1 has no more unplayed episodes
+      expect(generatedPlaylist.episodeIds, isNot(contains('ep-2')));
+      expect(generatedPlaylist.episodeIds, isNot(contains('ep-1')));
+      expect(generatedPlaylist.episodeIds, contains('ep-3'));
+      expect(generatedPlaylist.episodeIds.length, 1);
+    },
+  );
 
   test('episodesFor on generated playlist filters out any played episode', () {
     const playlist = Playlist(
@@ -231,4 +241,3 @@ void main() {
     expect(episodes.map((e) => e.id), isNot(contains('ep-1')));
   });
 }
-

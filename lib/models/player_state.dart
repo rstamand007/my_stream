@@ -1,10 +1,4 @@
-enum ProcessingState {
-  idle,
-  loading,
-  buffering,
-  ready,
-  completed,
-}
+enum ProcessingState { idle, loading, buffering, ready, completed }
 
 class PlayerState {
   final bool playing;

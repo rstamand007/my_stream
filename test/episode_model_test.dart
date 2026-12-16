@@ -65,15 +65,17 @@ void main() {
       expect(Episode.fromMap(map2).isPlayed, isFalse);
     });
 
-    test('Episode.copyWith updates isPlayed without affecting other fields', () {
-      final played = episode.copyWith(isPlayed: true);
-      expect(played.isPlayed, isTrue);
-      expect(played.id, episode.id);
-      expect(played.title, episode.title);
+    test(
+      'Episode.copyWith updates isPlayed without affecting other fields',
+      () {
+        final played = episode.copyWith(isPlayed: true);
+        expect(played.isPlayed, isTrue);
+        expect(played.id, episode.id);
+        expect(played.title, episode.title);
 
-      final unplayed = played.copyWith(isPlayed: false);
-      expect(unplayed.isPlayed, isFalse);
-    });
+        final unplayed = played.copyWith(isPlayed: false);
+        expect(unplayed.isPlayed, isFalse);
+      },
+    );
   });
 }
-

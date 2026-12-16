@@ -36,8 +36,7 @@ class AudioPlayerService {
   Stream<PlayerState> get playerStateStream =>
       _handler?.playerStateStream ?? _emptyPlayerStateStream;
 
-  Stream<double> get speedStream =>
-      _handler?.speedStream ?? _emptyDoubleStream;
+  Stream<double> get speedStream => _handler?.speedStream ?? _emptyDoubleStream;
 
   bool get isPlaying => _handler?.isPlaying ?? false;
   Duration get position => _handler?.position ?? Duration.zero;
@@ -62,8 +61,9 @@ class AudioPlayerService {
       final String url = episode.playbackUrl;
       if (url.isEmpty) throw Exception('Episode has no audio URL');
 
-      final String finalUrl =
-          url.startsWith('http') ? Uri.encodeFull(url) : url;
+      final String finalUrl = url.startsWith('http')
+          ? Uri.encodeFull(url)
+          : url;
       logger.d('Final URL: $finalUrl');
 
       _currentEpisode = episode;
@@ -74,8 +74,9 @@ class AudioPlayerService {
           id: episode.id,
           title: episode.title,
           album: episode.podcastId,
-          duration:
-              episode.duration > 0 ? Duration(seconds: episode.duration) : null,
+          duration: episode.duration > 0
+              ? Duration(seconds: episode.duration)
+              : null,
           playable: true,
         ),
       );

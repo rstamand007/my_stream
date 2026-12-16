@@ -13,7 +13,7 @@ class PlaylistProvider with ChangeNotifier {
   bool _isLoading = false;
 
   PlaylistProvider({DatabaseService? databaseService})
-      : _db = databaseService ?? DatabaseService.instance;
+    : _db = databaseService ?? DatabaseService.instance;
 
   List<Playlist> get playlists => List.unmodifiable(_playlists);
   List<Episode> get allEpisodes => List.unmodifiable(_allEpisodes);
