@@ -6,6 +6,7 @@ class NeumorphicIconButton extends StatefulWidget {
   final String? tooltip;
   final double size;
   final Color? iconColor;
+  final bool isLoading;
 
   const NeumorphicIconButton({
     super.key,
@@ -14,6 +15,7 @@ class NeumorphicIconButton extends StatefulWidget {
     this.tooltip,
     this.size = 40.0,
     this.iconColor,
+    this.isLoading = false,
   });
 
   @override
@@ -101,11 +103,22 @@ class _NeumorphicIconButtonState extends State<NeumorphicIconButton> {
               ],
             ],
           ),
-          child: Icon(
-            widget.icon,
-            color: widget.iconColor ?? Colors.white,
-            size: widget.size * 0.6,
-          ),
+          child: widget.isLoading
+              ? Center(
+                  child: SizedBox(
+                    width: widget.size * 0.4,
+                    height: widget.size * 0.4,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: widget.iconColor ?? Colors.white,
+                    ),
+                  ),
+                )
+              : Icon(
+                  widget.icon,
+                  color: widget.iconColor ?? Colors.white,
+                  size: widget.size * 0.6,
+                ),
         ),
       ),
     );

@@ -243,6 +243,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                       size: 84,
+                      isLoading: provider.isLoading,
                       onPressed: provider.togglePlayPause,
                     ),
                     NeumorphicIconButton(

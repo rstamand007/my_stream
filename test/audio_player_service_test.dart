@@ -2,6 +2,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_stream/models/episode.dart';
 import 'package:my_stream/models/player_state.dart';
+import 'package:my_stream/providers/player_provider.dart';
 import 'package:my_stream/services/audio_handler.dart';
 import 'package:my_stream/services/audio_player_service.dart';
 import 'package:my_stream/utils/constants.dart';
@@ -49,6 +50,7 @@ class MockMyStreamAudioHandler implements MyStreamAudioHandler {
   bool loadSourceCalled = false;
   String? lastLoadedUrl;
   Duration? lastStartPosition;
+  Duration? lastInitialDuration;
   bool playCalled = false;
   bool pauseCalled = false;
   bool stopCalled = false;
@@ -86,10 +88,15 @@ class MockMyStreamAudioHandler implements MyStreamAudioHandler {
   }
 
   @override
-  Future<void> loadSource(String urlOrPath, {Duration? startPosition}) async {
+  Future<void> loadSource(
+    String urlOrPath, {
+    Duration? startPosition,
+    Duration? initialDuration,
+  }) async {
     loadSourceCalled = true;
     lastLoadedUrl = urlOrPath;
     lastStartPosition = startPosition;
+    lastInitialDuration = initialDuration;
     _processingState = ProcessingState.ready;
   }
 
@@ -183,6 +190,7 @@ void main() {
       expect(mockHandler.loadSourceCalled, isTrue);
       expect(mockHandler.lastLoadedUrl, 'https://example.com/audio.mp3');
       expect(mockHandler.lastStartPosition, const Duration(seconds: 15));
+      expect(mockHandler.lastInitialDuration, const Duration(seconds: 300));
       expect(mockHandler.playCalled, isTrue);
       expect(mockHandler.mediaItem.value?.title, 'Test Episode');
     });
@@ -248,6 +256,30 @@ void main() {
     test('setSpeed forwards speed to handler', () async {
       await service.setSpeed(1.5);
       expect(mockHandler.speed, 1.5);
+    });
+  });
+
+  group('PlayerProvider Loading State Tests', () {
+    test('isLoading reflects loading, active buffering, and ready', () async {
+      final provider = PlayerProvider(audioService: service);
+      await provider.init();
+
+      mockHandler.simulateState(false, ProcessingState.loading);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isLoading, isTrue);
+
+      mockHandler.simulateState(true, ProcessingState.buffering);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isLoading, isTrue);
+
+      // Paused while buffering should not keep spinner stuck
+      mockHandler.simulateState(false, ProcessingState.buffering);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isLoading, isFalse);
+
+      mockHandler.simulateState(true, ProcessingState.ready);
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isLoading, isFalse);
     });
   });
 }

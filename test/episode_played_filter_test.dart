@@ -82,6 +82,9 @@ class MockPlayerProvider extends ChangeNotifier implements PlayerProvider {
   bool get isPlaying => false;
 
   @override
+  bool get isLoading => false;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

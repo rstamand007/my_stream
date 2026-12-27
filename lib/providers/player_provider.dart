@@ -11,6 +11,7 @@ class PlayerProvider with ChangeNotifier {
 
   Episode? _currentEpisode;
   bool _isPlaying = false;
+  ProcessingState _processingState = ProcessingState.idle;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
   double _speed = 1.0;
@@ -34,6 +35,10 @@ class PlayerProvider with ChangeNotifier {
   // Getters
   Episode? get currentEpisode => _currentEpisode;
   bool get isPlaying => _isPlaying;
+  ProcessingState get processingState => _processingState;
+  bool get isLoading =>
+      _processingState == ProcessingState.loading ||
+      (_isPlaying && _processingState == ProcessingState.buffering);
   Duration get position => _position;
   Duration get duration => _duration;
   double get speed => _speed;
@@ -62,6 +67,7 @@ class PlayerProvider with ChangeNotifier {
     // Listen to player state changes
     _audioService.playerStateStream.listen((state) async {
       _isPlaying = state.playing;
+      _processingState = state.processingState;
 
       // Handle completion: transition to stop state
       if (state.processingState == ProcessingState.completed) {
@@ -149,11 +155,13 @@ class PlayerProvider with ChangeNotifier {
     try {
       _error = null;
       _currentEpisode = episode;
+      _processingState = ProcessingState.loading;
       notifyListeners();
 
       await _audioService.playEpisode(episode);
     } catch (e) {
       _error = 'Failed to play episode: ${e.toString()}';
+      _processingState = ProcessingState.idle;
       logger.e('Error playing episode', error: e);
       notifyListeners();
     }
@@ -178,6 +186,8 @@ class PlayerProvider with ChangeNotifier {
   Future<void> stop() async {
     await _audioService.stop();
     _currentEpisode = null;
+    _isPlaying = false;
+    _processingState = ProcessingState.idle;
     _position = Duration.zero;
     _duration = Duration.zero;
     notifyListeners();
