@@ -129,7 +129,6 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                     children: [
                       // Artwork Image or Placeholder icon
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(140),
                         child: _buildArtwork(context, episode),
                       ),
                       // Description Overlay
@@ -139,7 +138,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                           physics: const BouncingScrollPhysics(),
                           child: Text(
                             Formatters.stripHtml(episode.description),
-                            textAlign: TextAlign.center,
+                            textAlign: TextAlign.left,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontSize: 13,

@@ -197,24 +197,31 @@ class PlayerProvider with ChangeNotifier {
 
   // Save playback position to database
   Future<void> _savePlaybackPosition() async {
-    if (_currentEpisode != null) {
-      final bool isEnded = _duration > Duration.zero && _position >= _duration;
-      try {
-        await _db.savePlaybackPosition(
-          _currentEpisode!.id,
-          _position.inSeconds,
-        );
-        if (isEnded && !_currentEpisode!.isPlayed) {
-          _currentEpisode = _currentEpisode!.copyWith(isPlayed: true);
-          notifyListeners();
-          await onEpisodePlayedStatusChanged?.call(_currentEpisode!.id, true);
-        }
-      } catch (e) {
-        logger.e('Error saving playback position', error: e);
+    final episode = _currentEpisode;
+    if (episode == null) {
+      return;
+    }
+
+    final position = _position;
+    final bool isEnded = _duration > Duration.zero && position >= _duration;
+    try {
+      await _db.savePlaybackPosition(
+        episode.id,
+        position.inSeconds,
+      );
+      if (isEnded && _currentEpisode?.id == episode.id && !episode.isPlayed) {
+        _currentEpisode = episode.copyWith(isPlayed: true);
+        notifyListeners();
+        await onEpisodePlayedStatusChanged?.call(episode.id, true);
       }
+    } catch (e) {
+      logger.e('Error saving playback position', error: e);
+    }
+
+    if (_currentEpisode?.id == episode.id) {
       await onPlaybackPositionChanged?.call(
-        _currentEpisode!.id,
-        _position.inSeconds,
+        episode.id,
+        position.inSeconds,
       );
     }
   }
