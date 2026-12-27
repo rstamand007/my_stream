@@ -221,11 +221,17 @@ class PodcastApiService {
       pubDate = DateTime.tryParse(updatedStr) ?? DateTime.now();
     }
 
-    final artworkUrl = 
+    final artworkUrl =
         entry.findElements('itunes:image').firstOrNull?.getAttribute('href') ??
-        entry.findElements('link')
-            .where((e) => e.getAttribute('rel') == 'image' || e.getAttribute('rel') == 'preview')
-            .firstOrNull?.getAttribute('href');
+        entry
+            .findElements('link')
+            .where(
+              (e) =>
+                  e.getAttribute('rel') == 'image' ||
+                  e.getAttribute('rel') == 'preview',
+            )
+            .firstOrNull
+            ?.getAttribute('href');
 
     return Episode(
       id: id,

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
+import 'package:material_ui/material_ui.dart';
+import '../models/player_state.dart';
 import '../models/episode.dart';
 import '../services/audio_player_service.dart';
 import '../services/database_service.dart';
@@ -15,6 +15,14 @@ class PlayerProvider with ChangeNotifier {
   Duration _duration = Duration.zero;
   double _speed = 1.0;
   String? _error;
+  List<Episode>? _queue;
+  int _queueIndex = -1;
+
+  Future<void> Function(String episodeId, int position)?
+  onPlaybackPositionChanged;
+
+  Future<void> Function(String episodeId, bool isPlayed)?
+  onEpisodePlayedStatusChanged;
 
   // Getters
   Episode? get currentEpisode => _currentEpisode;
@@ -25,6 +33,7 @@ class PlayerProvider with ChangeNotifier {
   String? get error => _error;
   bool get hasEpisode => _currentEpisode != null;
   bool get hasError => _error != null;
+  bool get hasPlaybackQueue => _queue != null;
 
   double get progress {
     if (_duration.inMilliseconds > 0) {
@@ -40,20 +49,23 @@ class PlayerProvider with ChangeNotifier {
   }
 
   // Autoplay hook
-  Episode? Function()? onEpisodeEnded;
+  Future<void> Function()? onEpisodeEnded;
 
   void _setupListeners() {
     // Listen to player state changes
-    _audioService.playerStateStream.listen((state) {
+    _audioService.playerStateStream.listen((state) async {
       _isPlaying = state.playing;
 
       // Handle completion: transition to stop state
       if (state.processingState == ProcessingState.completed) {
-        final nextEpisode = onEpisodeEnded?.call();
-        if (nextEpisode != null) {
-          playEpisode(nextEpisode);
+        if (_currentEpisode != null) {
+          final completedEpisodeId = _currentEpisode!.id;
+          await markEpisodeAsPlayed(completedEpisodeId, true);
+        }
+        if (onEpisodeEnded != null) {
+          await onEpisodeEnded!();
         } else {
-          stop();
+          await stop();
         }
       } else {
         notifyListeners();
@@ -64,6 +76,15 @@ class PlayerProvider with ChangeNotifier {
     _audioService.positionStream.listen((position) {
       _position = position;
       notifyListeners();
+
+      // Check if position reached the end
+      if (_currentEpisode != null &&
+          _duration > Duration.zero &&
+          position >= _duration) {
+        if (!_currentEpisode!.isPlayed) {
+          markEpisodeAsPlayed(_currentEpisode!.id, true);
+        }
+      }
 
       // Save position every 5 seconds
       if (_currentEpisode != null && position.inSeconds % 5 == 0) {
@@ -88,6 +109,33 @@ class PlayerProvider with ChangeNotifier {
 
   // Play episode
   Future<void> playEpisode(Episode episode) async {
+    _queue = null;
+    _queueIndex = -1;
+    await _playEpisode(episode);
+  }
+
+  Future<void> playQueue(List<Episode> episodes, {int startIndex = 0}) async {
+    if (episodes.isEmpty || startIndex < 0 || startIndex >= episodes.length) {
+      return;
+    }
+    _queue = List.of(episodes);
+    _queueIndex = startIndex;
+    await _playEpisode(_queue![_queueIndex]);
+  }
+
+  Future<bool> playNextQueuedEpisode() async {
+    final queue = _queue;
+    if (queue == null || _queueIndex + 1 >= queue.length) {
+      _queue = null;
+      _queueIndex = -1;
+      return false;
+    }
+    _queueIndex++;
+    await _playEpisode(queue[_queueIndex]);
+    return true;
+  }
+
+  Future<void> _playEpisode(Episode episode) async {
     try {
       _error = null;
       _currentEpisode = episode;
@@ -150,14 +198,41 @@ class PlayerProvider with ChangeNotifier {
   // Save playback position to database
   Future<void> _savePlaybackPosition() async {
     if (_currentEpisode != null) {
+      final bool isEnded = _duration > Duration.zero && _position >= _duration;
       try {
         await _db.savePlaybackPosition(
           _currentEpisode!.id,
           _position.inSeconds,
         );
+        if (isEnded && !_currentEpisode!.isPlayed) {
+          _currentEpisode = _currentEpisode!.copyWith(isPlayed: true);
+          notifyListeners();
+          await onEpisodePlayedStatusChanged?.call(_currentEpisode!.id, true);
+        }
       } catch (e) {
         logger.e('Error saving playback position', error: e);
       }
+      await onPlaybackPositionChanged?.call(
+        _currentEpisode!.id,
+        _position.inSeconds,
+      );
+    }
+  }
+
+  // Mark episode as played
+  Future<void> markEpisodeAsPlayed(String episodeId, bool isPlayed) async {
+    try {
+      await _db.updateEpisodePlayedStatus(episodeId, isPlayed);
+      if (_currentEpisode?.id == episodeId) {
+        _currentEpisode = _currentEpisode!.copyWith(
+          isPlayed: isPlayed,
+          playbackPosition: isPlayed ? 0 : _currentEpisode!.playbackPosition,
+        );
+        notifyListeners();
+      }
+      await onEpisodePlayedStatusChanged?.call(episodeId, isPlayed);
+    } catch (e) {
+      logger.e('Error marking episode as played', error: e);
     }
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:my_stream/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/download_provider.dart';
@@ -157,7 +157,7 @@ class DownloadsScreen extends StatelessWidget {
               Expanded(
                 child: ReorderableListView.builder(
                   itemCount: provider.downloadedEpisodes.length,
-                  onReorder: (oldIndex, newIndex) {
+                  onReorderItem: (oldIndex, newIndex) {
                     provider.reorderDownloads(oldIndex, newIndex);
                   },
                   itemBuilder: (context, index) {

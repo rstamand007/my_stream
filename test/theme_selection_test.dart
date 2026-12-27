@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:my_stream/screens/settings_screen.dart';
 import 'package:my_stream/providers/theme_provider.dart';
 import 'package:my_stream/providers/locale_provider.dart';
 import 'package:my_stream/l10n/app_localizations.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 
 class MockThemeProvider extends ChangeNotifier implements ThemeProvider {
   ThemeMode _themeMode = ThemeMode.system;
@@ -65,6 +67,11 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(createWidgetUnderTest());
+    await tester.pumpAndSettle();
+
+    // Scroll dropdown into view
+    final dropdownFinder = find.byType(DropdownButton<ThemeMode>);
+    await tester.scrollUntilVisible(dropdownFinder, 100.0);
     await tester.pumpAndSettle();
 
     // Verify initial value is System

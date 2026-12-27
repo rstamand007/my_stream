@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/player_provider.dart';
 import '../screens/now_playing_screen.dart';
@@ -26,9 +26,9 @@ class MiniPlayer extends StatelessWidget {
               ),
               title: Text(
                 'Playback Error',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 provider.error!,
@@ -69,7 +69,9 @@ class MiniPlayer extends StatelessWidget {
                 // Progress bar
                 LinearProgressIndicator(
                   value: provider.progress,
-                  backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     Theme.of(context).colorScheme.primary,
                   ),
@@ -127,7 +129,9 @@ class MiniPlayer extends StatelessWidget {
                                   provider.isPlaying
                                       ? Icons.pause_rounded
                                       : Icons.play_arrow_rounded,
-                                  color: Theme.of(context).colorScheme.onPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                                 onPressed: provider.togglePlayPause,
                               ),
