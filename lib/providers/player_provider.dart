@@ -6,8 +6,8 @@ import '../services/database_service.dart';
 import '../utils/logger.dart';
 
 class PlayerProvider with ChangeNotifier {
-  final AudioPlayerService _audioService = AudioPlayerService.instance;
-  final DatabaseService _db = DatabaseService.instance;
+  final AudioPlayerService _audioService;
+  final DatabaseService _db;
 
   Episode? _currentEpisode;
   bool _isPlaying = false;
@@ -17,6 +17,13 @@ class PlayerProvider with ChangeNotifier {
   String? _error;
   List<Episode>? _queue;
   int _queueIndex = -1;
+  bool _handlingCompletion = false;
+
+  PlayerProvider({
+    AudioPlayerService? audioService,
+    DatabaseService? databaseService,
+  }) : _audioService = audioService ?? AudioPlayerService.instance,
+       _db = databaseService ?? DatabaseService.instance;
 
   Future<void> Function(String episodeId, int position)?
   onPlaybackPositionChanged;
@@ -58,6 +65,8 @@ class PlayerProvider with ChangeNotifier {
 
       // Handle completion: transition to stop state
       if (state.processingState == ProcessingState.completed) {
+        if (_handlingCompletion) return;
+        _handlingCompletion = true;
         if (_currentEpisode != null) {
           final completedEpisodeId = _currentEpisode!.id;
           await markEpisodeAsPlayed(completedEpisodeId, true);
@@ -68,6 +77,7 @@ class PlayerProvider with ChangeNotifier {
           await stop();
         }
       } else {
+        _handlingCompletion = false;
         notifyListeners();
       }
     });

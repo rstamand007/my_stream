@@ -363,7 +363,6 @@ class MyStreamAudioHandler extends BaseAudioHandler {
     }
     _setProcessingState(ProcessingState.completed);
     _updatePlaybackState();
-    _playerStateController.add(PlayerState(_isPlaying, _processingState));
   }
 
   void _startPositionTimer() {
