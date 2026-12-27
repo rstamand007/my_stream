@@ -7,7 +7,7 @@ import Foundation
 
 import audio_session
 import audio_service
-import file_picker
+import file_picker_darwin
 import flutter_soloud
 import package_info_plus
 import shared_preferences_foundation

@@ -220,13 +220,12 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
   // Pick local files
   Future<void> pickLocalFiles() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.audio,
-        allowMultiple: true,
       );
 
-      if (result != null && result.files.isNotEmpty) {
-        for (var file in result.files) {
+      if (files.isNotEmpty) {
+        for (var file in files) {
           if (file.path != null) {
             await _addLocalFile(file.path!, file.name);
           }
@@ -241,8 +240,7 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
   // Pick local directory
   Future<void> pickLocalDirectory() async {
     try {
-      final String? selectedDirectory = await FilePicker.platform
-          .getDirectoryPath();
+      final String? selectedDirectory = await FilePicker.getDirectoryPath();
 
       if (selectedDirectory != null) {
         final directory = Directory(selectedDirectory);
