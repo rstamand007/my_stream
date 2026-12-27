@@ -36,6 +36,7 @@ class EpisodeTile extends StatelessWidget {
             playerProvider.isPlaying;
         final isCurrentEpisode =
             playerProvider.currentEpisode?.id == episode.id;
+        final isLoading = isCurrentEpisode && playerProvider.isLoading;
         final isDownloaded = downloadProvider.isDownloaded(episode.id);
         final isDownloading = downloadProvider.isDownloading(episode.id);
         final downloadProgress = downloadProvider.getProgress(episode.id);
@@ -123,7 +124,12 @@ class EpisodeTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   //                ?dragHandle,
-                  _buildPlayButton(context, playerProvider, isPlaying),
+                  _buildPlayButton(
+                    context,
+                    playerProvider,
+                    isPlaying,
+                    isLoading,
+                  ),
                   if (playbackPosition != null && playbackPosition! > 0) ...[
                     Icon(
                       Icons.history_rounded,
@@ -205,6 +211,7 @@ class EpisodeTile extends StatelessWidget {
     BuildContext context,
     PlayerProvider playerProvider,
     bool isPlaying,
+    bool isLoading,
   ) {
     return Container(
       decoration: BoxDecoration(
@@ -212,10 +219,19 @@ class EpisodeTile extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: IconButton(
-        icon: Icon(
-          isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-          color: Theme.of(context).colorScheme.onPrimary,
-        ),
+        icon: isLoading
+            ? SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                ),
+              )
+            : Icon(
+                isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
         onPressed: () {
           if (playerProvider.currentEpisode?.id == episode.id) {
             playerProvider.togglePlayPause();

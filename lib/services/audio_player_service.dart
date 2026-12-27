@@ -88,7 +88,12 @@ class AudioPlayerService {
               ? Duration(seconds: episode.playbackPosition!)
               : null);
 
-      await _audioHandler.loadSource(finalUrl, startPosition: seekTo);
+      await _audioHandler.loadSource(
+        finalUrl,
+        startPosition: seekTo,
+        initialDuration:
+            episode.duration > 0 ? Duration(seconds: episode.duration) : null,
+      );
       await _audioHandler.play();
       logger.d('Playback started');
     } catch (e) {
