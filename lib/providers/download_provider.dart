@@ -220,9 +220,7 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
   // Pick local files
   Future<void> pickLocalFiles() async {
     try {
-      final files = await FilePicker.pickFiles(
-        type: FileType.audio,
-      );
+      final files = await FilePicker.pickFiles(type: FileType.audio);
 
       if (files.isNotEmpty) {
         for (var file in files) {
@@ -240,10 +238,20 @@ class DownloadProvider with ChangeNotifier, WidgetsBindingObserver {
   // Pick local directory
   Future<void> pickLocalDirectory() async {
     try {
-      final String? selectedDirectory = await FilePicker.getDirectoryPath();
+      final Uri? selectedDirectory = await FilePicker.pickDirectory();
 
       if (selectedDirectory != null) {
-        final directory = Directory(selectedDirectory);
+        // Android directory URIs are SAF content URIs and cannot be read with dart:io.
+        if (Platform.isAndroid) {
+          logger.w(
+            'Directory picking is not supported on Android with dart:io',
+          );
+          return;
+        }
+
+        final directory = Directory(
+          selectedDirectory.toFilePath(windows: Platform.isWindows),
+        );
         final List<FileSystemEntity> entities = await directory.list().toList();
 
         for (var entity in entities) {
